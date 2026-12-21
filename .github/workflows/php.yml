@@ -1,0 +1,27 @@
+name: PHP Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        extensions: pdo, pdo_sqlite
+
+    - name: Validate syntax
+      run: |
+        echo "Checking PHP syntax..."
+        php -l index.php
+        php -l src/Ticket.php
