@@ -40,10 +40,10 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'resolve') {
         $ticket_id = (int) ($_POST['ticket_id'] ?? 0);
-        if ($id > 0) {
+        if ($ticket_id > 0) {
             $stmt = $pdo->prepare("UPDATE tickets SET status = 'resolved' WHERE id = ?");
             $stmt->execute([$ticket_id]);
-            $success = "Ticket solved."
+            $success = "Ticket solved.";
         }
     }
 
