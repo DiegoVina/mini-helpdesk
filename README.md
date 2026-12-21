@@ -44,3 +44,7 @@ mini-helpdesk/
 ## License
 
 MIT
+
+## Status
+
+[![PHP Validation](https://github.com/DiegoVina/mini-helpdesk/actions/workflows/php.yml/badge.svg)](https://github.com/DiegoVina/mini-helpdesk/actions/workflows/php.yml)
