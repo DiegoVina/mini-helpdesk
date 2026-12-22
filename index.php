@@ -20,6 +20,9 @@ try {
         created_at TEXT NOT NULL
     )");
 
+    $filter_status = $_GET['status'] ?? 'all';
+    $search_term = $_GET['search'] ??? '';
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create') {
         $title = trim($_POST['title'] ?? '');
         $email = trim($_POST['email'] ?? '');
@@ -47,7 +50,24 @@ try {
         }
     }
 
-    $stmt = $pdo->query("SELECT * FROM tickets ORDER BY id DESC");
+    $sql = "SELECT * FROM tickets WHERE 1=1";
+    $params = [];
+
+    if ($filter_status !== 'all'){
+       $sql .= "AND status = ?";
+       $params[] = $filter_status;
+    }
+
+    if(!empty($search_term)){
+        $sql .= "AND title LIKE ?";
+        $params[] = '%' . $search_term . '%';
+    }
+
+    $sql .= " ORDER BY id DESC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    
     $tickets = [];
     while ($row = $stmt->fetch()) {
         $tickets[] = Ticket::fromRow($row);
@@ -73,6 +93,7 @@ $e = fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
         th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e4e7eb; }
         .error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 6px; }
         .success { background: #dcfce7; color: #166534; padding: 12px; border-radius: 6px; }
+         .filters { margin-bottom: 16px; display: flex; gap: 8px; align-items: center; }
     </style>
 </head>
 <body>
@@ -80,6 +101,25 @@ $e = fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
 <?php if (!empty($error)): ?><p class="error"><?= $e($error) ?></p><?php endif; ?>
 <?php if (!empty($success)): ?><p class="success"><?= $e($success) ?></p><?php endif; ?>
+
+<div class="filters">
+    <form method="get" style="display:flex; gap:8px; align-items:flex-end;">
+        <div>
+            <label for="status">Status:</label>
+            <select name="status" id="status" onchange="this.form.submit()">
+                <option value="all" <?= $filter_status === 'all' ? 'selected' : '' ?>>All</option>
+                <option value="new" <?= $filter_status === 'new' ? 'selected' : '' ?>>New</option>
+                <option value="resolved" <?= $filter_status === 'resolved' ? 'selected' : '' ?>>Resolved</option>
+            </select>
+        </div>
+        <div>
+            <label for="search">Search:</label>
+            <input type="text" name="search" id="search" placeholder="By title..." value="<?= htmlspecialchars($search_term) ?>" style="width:200px">
+        </div>
+        <button type="submit">Apply</button>
+    </form>
+    <a href="?" style="padding:8px; text-decoration:none; border:1px solid #ccc; border-radius:4px;">Clear Filters</a>
+</div>  
 
 <form method="post">
     <input type="hidden" name="action" value="create">
